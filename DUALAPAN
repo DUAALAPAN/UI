@@ -4,7 +4,8 @@ local Services = {
     UserInputService = game:GetService("UserInputService"),
     CoreGui = game:GetService("CoreGui"),
     HttpService = game:GetService("HttpService"),
-    RunService = game:GetService("RunService")
+    RunService = game:GetService("RunService"),
+    Lighting = game:GetService("Lighting")
 }
 
 local function Make(className, properties, children)
@@ -27,9 +28,10 @@ end
 
 local LuvHub = {
     ThemePalettes = {
-        ["Default Blue"] = {Accent = Color3.fromRGB(0, 170, 255), Bg = Color3.fromRGB(15, 15, 20), Card = Color3.fromRGB(22, 22, 28), Text = Color3.fromRGB(240, 240, 240), SubText = Color3.fromRGB(140, 140, 160)},
-        ["Amethyst"] = {Accent = Color3.fromRGB(170, 85, 255), Bg = Color3.fromRGB(18, 15, 22), Card = Color3.fromRGB(25, 22, 30), Text = Color3.fromRGB(240, 240, 240), SubText = Color3.fromRGB(150, 140, 160)},
-        ["Crimson"] = {Accent = Color3.fromRGB(255, 60, 60), Bg = Color3.fromRGB(20, 15, 15), Card = Color3.fromRGB(28, 20, 20), Text = Color3.fromRGB(240, 240, 240), SubText = Color3.fromRGB(160, 140, 140)}
+        ["Default Blue"] = {Accent = Color3.fromRGB(0, 200, 255), Grad1 = Color3.fromRGB(10, 10, 20), Grad2 = Color3.fromRGB(0, 60, 110), Bg = Color3.fromRGB(15, 15, 20), Card = Color3.fromRGB(22, 22, 28), Text = Color3.fromRGB(240, 240, 240), SubText = Color3.fromRGB(140, 140, 160)},
+        ["Sunset Orange"] = {Accent = Color3.fromRGB(255, 120, 0), Grad1 = Color3.fromRGB(30, 10, 0), Grad2 = Color3.fromRGB(120, 40, 0), Bg = Color3.fromRGB(20, 15, 15), Card = Color3.fromRGB(28, 20, 20), Text = Color3.fromRGB(240, 240, 240), SubText = Color3.fromRGB(160, 140, 140)},
+        ["Matrix Green"] = {Accent = Color3.fromRGB(0, 255, 100), Grad1 = Color3.fromRGB(0, 15, 5), Grad2 = Color3.fromRGB(0, 70, 20), Bg = Color3.fromRGB(15, 20, 15), Card = Color3.fromRGB(22, 28, 22), Text = Color3.fromRGB(240, 240, 240), SubText = Color3.fromRGB(140, 160, 140)},
+        ["Blood Red"] = {Accent = Color3.fromRGB(255, 50, 50), Grad1 = Color3.fromRGB(20, 5, 5), Grad2 = Color3.fromRGB(90, 0, 0), Bg = Color3.fromRGB(20, 15, 15), Card = Color3.fromRGB(28, 20, 20), Text = Color3.fromRGB(240, 240, 240), SubText = Color3.fromRGB(160, 140, 140)}
     }
 }
 
@@ -60,9 +62,7 @@ function LuvHub.Build(Config)
         Tween(Window.Watermark, 0.8, {Position = UDim2.new(0.5, 0, 0, 15)}, Enum.EasingStyle.Back)
         
         local frames = 0
-        table.insert(Window.Connections, Services.RunService.RenderStepped:Connect(function()
-            frames = frames + 1
-        end))
+        table.insert(Window.Connections, Services.RunService.RenderStepped:Connect(function() frames = frames + 1 end))
         table.insert(Window.Connections, task.spawn(function()
             while task.wait(1) do
                 if Window.WatermarkText then Window.WatermarkText.Text = "| FPS: " .. frames end
@@ -75,22 +75,24 @@ function LuvHub.Build(Config)
         Make("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Bottom, HorizontalAlignment = Enum.HorizontalAlignment.Right, Padding = UDim.new(0, 10)}) 
     })
 
-    Window.MainFrame = Make("CanvasGroup", {Parent = Window.ScreenGui, BackgroundColor3 = Theme.Bg, BackgroundTransparency = 0.1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.55, 0), Size = UDim2.new(0, Config.SizeX or 550, 0, Config.SizeY or 350), GroupTransparency = 1}, {
+    Window.MainFrame = Make("CanvasGroup", {Parent = Window.ScreenGui, BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.55, 0), Size = UDim2.new(0, Config.SizeX or 550, 0, Config.SizeY or 350), Visible = false, GroupTransparency = 1}, {
         Make("UICorner", {CornerRadius = UDim.new(0, 8)}),
-        Make("UIStroke", {Color = Theme.Accent, Transparency = 0.6, Thickness = 1})
+        Make("UIStroke", {Color = Theme.Accent, Transparency = 0.6, Thickness = 1}),
+        Make("UIGradient", {Color = ColorSequence.new{ColorSequenceKeypoint.new(0.00, Theme.Grad1), ColorSequenceKeypoint.new(1.00, Theme.Grad2)}, Rotation = 45})
     })
 
     Make("ImageLabel", {Parent = Window.MainFrame, Size = UDim2.new(1, 120, 1, 120), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Image = "rbxassetid://8992230677", ImageColor3 = Color3.new(0,0,0), ImageTransparency = 0.4, ZIndex = -1})
 
-    Window.ToggleBtn = Make("ImageButton", {Parent = Window.ScreenGui, BackgroundColor3 = Theme.Bg, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 20, 0.5, 0), Size = UDim2.new(0, 45, 0, 45), Image = Config.Icon or "rbxassetid://10886518712", Visible = false}, { 
-        Make("UICorner", {CornerRadius = UDim.new(1, 0)}), Make("UIStroke", {Color = Theme.Accent, Transparency = 0.3}) 
+    Window.ToggleBtn = Make("ImageButton", {Parent = Window.ScreenGui, BackgroundColor3 = Color3.fromRGB(12, 12, 18), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 20, 0.5, 0), Size = UDim2.new(0, 45, 0, 45), Image = Config.ToggleIcon or "rbxassetid://81111630423385", Visible = false}, { 
+        Make("UICorner", {CornerRadius = UDim.new(0, 12)}), Make("UIStroke", {Color = Theme.Accent, Transparency = 0.3}) 
     })
 
     local TopBar = Make("Frame", {Parent = Window.MainFrame, Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1})
     Make("TextLabel", {Parent = TopBar, Text = Config.Title, Font = Enum.Font.GothamBold, TextSize = 14, TextColor3 = Theme.Accent, Position = UDim2.new(0, 15, 0, 0), Size = UDim2.new(0, 200, 1, 0), BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left})
     Make("TextLabel", {Parent = TopBar, Text = Config.Subtitle, Font = Enum.Font.Gotham, TextSize = 11, TextColor3 = Theme.SubText, Position = UDim2.new(0, 15 + string.len(Config.Title)*8, 0, 0), Size = UDim2.new(0, 200, 1, 0), BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left})
 
-    local CloseBtn = Make("ImageButton", {Parent = TopBar, Size = UDim2.new(0, 20, 0, 20), Position = UDim2.new(1, -30, 0.5, -10), BackgroundTransparency = 1, Image = "rbxassetid://10886518712", ImageColor3 = Theme.SubText})
+    local MinBtn = Make("TextButton", {Parent = TopBar, Text = "-", TextColor3 = Color3.fromRGB(130, 130, 150), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Size = UDim2.new(0, 25, 0, 25), Position = UDim2.new(1, -60, 0.5, -12.5)})
+    local CloseBtn = Make("TextButton", {Parent = TopBar, Text = "X", TextColor3 = Color3.fromRGB(255, 80, 80), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Size = UDim2.new(0, 25, 0, 25), Position = UDim2.new(1, -30, 0.5, -12.5)})
     
     local Body = Make("Frame", {Parent = Window.MainFrame, Size = UDim2.new(1, 0, 1, -40), Position = UDim2.new(0, 0, 0, 40), BackgroundTransparency = 1})
     Window.Sidebar = Make("ScrollingFrame", {Parent = Body, BackgroundTransparency = 1, Size = UDim2.new(0, 140, 1, -10), Position = UDim2.new(0, 10, 0, 0), ScrollBarThickness = 0}, { Make("UIListLayout", {Padding = UDim.new(0, 5)}) })
@@ -112,12 +114,18 @@ function LuvHub.Build(Config)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then Dragging = false end
     end)
 
-    CloseBtn.MouseButton1Click:Connect(function()
+    MinBtn.MouseButton1Click:Connect(function()
         Tween(Window.MainFrame, 0.4, {GroupTransparency = 1, Position = UDim2.new(0.5, 0, 0.55, 0)}, Enum.EasingStyle.Back, Enum.EasingDirection.In)
         task.wait(0.4)
         Window.MainFrame.Visible = false
         Window.ToggleBtn.Visible = true
         Tween(Window.ToggleBtn, 0.3, {Size = UDim2.new(0, 45, 0, 45)}, Enum.EasingStyle.Back)
+    end)
+
+    CloseBtn.MouseButton1Click:Connect(function()
+        Tween(Window.MainFrame, 0.3, {GroupTransparency = 1, Position = UDim2.new(0.5, 0, 0.55, 0)}, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+        task.wait(0.3)
+        Window:Unload()
     end)
 
     Window.ToggleBtn.MouseButton1Click:Connect(function()
@@ -128,7 +136,49 @@ function LuvHub.Build(Config)
         Tween(Window.MainFrame, 0.5, {GroupTransparency = 0, Position = UDim2.new(0.5, 0, 0.5, 0)}, Enum.EasingStyle.Back)
     end)
 
-    Tween(Window.MainFrame, 0.6, {GroupTransparency = 0, Position = UDim2.new(0.5, 0, 0.5, 0)}, Enum.EasingStyle.Back)
+    function Window:PlayIntro(IntroConfig)
+        local IntroBlur = Make("BlurEffect", {Parent = Services.Lighting, Size = 0})
+        local IntroGui = Make("ScreenGui", {Parent = Services.CoreGui})
+        local CenterFrame = Make("Frame", {Parent = IntroGui, Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1}, { Make("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 15)}) })
+        local IntroLogo = Make("ImageLabel", {Parent = CenterFrame, Image = Config.ToggleIcon or "rbxassetid://81111630423385", Size = UDim2.new(0, 120, 0, 120), BackgroundTransparency = 1, ImageTransparency = 1, LayoutOrder = 1}, { Make("UICorner", {CornerRadius = UDim.new(1, 0)}) })
+        local TextClip = Make("Frame", {Parent = CenterFrame, BackgroundTransparency = 1, ClipsDescendants = true, Size = UDim2.new(0, 0, 0, 120), LayoutOrder = 2})
+        local IntroText = Make("TextLabel", {Parent = TextClip, Text = "LuvHub Community", Font = Enum.Font.GothamBlack, TextSize = 28, TextColor3 = Theme.Accent, Size = UDim2.new(0, 320, 1, 0), BackgroundTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left})
+        local IntroTextStroke = Make("UIStroke", {Parent = IntroText, Color = Color3.fromRGB(0, 0, 0), Thickness = 2, Transparency = 0})
+        local StatusText = Make("TextLabel", {Parent = IntroGui, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0.85, 0), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 14, TextTransparency = 1})
+
+        if IntroConfig.IsSupported then 
+            StatusText.Text = "✅ Map Supported: " .. IntroConfig.MapName; StatusText.TextColor3 = Theme.Accent
+        else 
+            StatusText.Text = "❌ Map Tidak Didukung!"; StatusText.TextColor3 = Color3.fromRGB(255, 80, 80) 
+        end
+
+        local TS = Services.TweenService
+        TS:Create(IntroBlur, TweenInfo.new(1), {Size = 24}):Play()
+        CenterFrame.Position = UDim2.new(0, 0, -1, 0)
+        IntroLogo.ImageTransparency = 0
+        TS:Create(CenterFrame, TweenInfo.new(1, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out), {Position = UDim2.new(0, 0, 0, 0)}):Play()
+        TS:Create(StatusText, TweenInfo.new(1), {TextTransparency = 0}):Play()
+        task.wait(1.5)
+        TS:Create(TextClip, TweenInfo.new(1.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {Size = UDim2.new(0, 320, 0, 120)}):Play()
+        task.wait(2.5)
+        TS:Create(IntroBlur, TweenInfo.new(0.8), {Size = 0}):Play()
+        local fadeIntro = TS:Create(CenterFrame, TweenInfo.new(0.8), {BackgroundTransparency = 1})
+        TS:Create(IntroLogo, TweenInfo.new(0.8), {ImageTransparency = 1}):Play()
+        TS:Create(IntroText, TweenInfo.new(0.8), {TextTransparency = 1}):Play()
+        TS:Create(IntroTextStroke, TweenInfo.new(0.8), {Transparency = 1}):Play()
+        TS:Create(StatusText, TweenInfo.new(0.8), {TextTransparency = 1}):Play()
+        fadeIntro:Play()
+        fadeIntro.Completed:Wait()
+        IntroGui:Destroy()
+        IntroBlur:Destroy()
+
+        if IntroConfig.IsSupported then
+            self.MainFrame.Visible = true
+            Tween(self.MainFrame, 0.8, {GroupTransparency = 0, Position = UDim2.new(0.5, 0, 0.5, 0)}, Enum.EasingStyle.Back)
+        else
+            self:Unload()
+        end
+    end
 
     function Window:Notify(NConfig)
         local NFrame = Make("Frame", {Parent = self.NotifContainer, BackgroundColor3 = Theme.Card, BackgroundTransparency = 0.2, Size = UDim2.new(0, 250, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(1, 50, 0, 0)}, {
